@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theme Shift</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700;800&amp;display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage" class="stage">
+  <canvas id="game" width="1280" height="720" aria-label="Theme Shift game area"></canvas>
+
+  <!-- In-game HUD -->
+  <div id="hud" class="hud" hidden>
+    <div class="hud-top">
+      <div class="panel">
+        <button type="button" class="icon-btn" id="btn-pause" aria-label="Pause">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 3v10M11 3v10"/></svg>
+        </button>
+        <span class="level-name" id="hud-level">Level 1</span>
+      </div>
+      <div class="panel">
+        <span class="label">Shifts</span>
+        <div class="bar" role="progressbar" aria-label="Shifts used" id="hud-bar" aria-valuemin="0">
+          <div class="bar-fill" id="hud-bar-fill"></div>
+        </div>
+        <span class="value" id="hud-shifts">0 / 3</span>
+      </div>
+      <div class="panel">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="2" transform="rotate(45 8 8)" fill="#f43098"/></svg>
+        <span class="value" id="hud-gems">0 / 1</span>
+      </div>
+      <div class="spacer"></div>
+      <span class="phase-badge" id="hud-phase">Light theme</span>
+      <div class="panel">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="10" r="6"/><path d="M9 7v3l2 1M7 2h4"/></svg>
+        <span class="value mono" id="hud-time">00:00</span>
+      </div>
+      <button type="button" class="btn btn-primary btn-shift" id="btn-shift">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h11l-3-3M16 13H5l3 3"/></svg>
+        Shift
+      </button>
+    </div>
+    <p class="hint" id="hud-hint"></p>
+    <div class="toast" id="toast" aria-live="polite"></div>
+  </div>
+
+  <!-- Title -->
+  <section id="screen-title" class="screen screen-split title-screen" aria-labelledby="title-h">
+    <span class="fig-label fig-left">FIG. 01 — LIGHT THEME (WHITEPRINT)</span>
+    <span class="fig-label fig-right">FIG. 02 — DARK THEME (BLUEPRINT)</span>
+    <h1 id="title-h" class="game-title"><span class="t-dark">THEME</span> <span class="t-light">SHIFT</span></h1>
+
+    <!-- legend (light half) -->
+    <div class="legend" aria-label="Block legend">
+      <div class="legend-row">
+        <span class="lg-block lg-solid">L · SOLID</span>
+        <span class="lg-block lg-ghost">D · GHOST</span>
+      </div>
+      <span class="lg-block lg-solid lg-both"># · SOLID IN BOTH THEMES</span>
+    </div>
+
+    <!-- hero figure with dimension lines, on the seam -->
+    <div class="hero-fig" aria-hidden="true">
+      <div class="hero-bulb"></div>
+      <div class="hero-stem"></div>
+      <div class="hero-body"><span class="hero-eye"></span><span class="hero-eye"></span></div>
+      <div class="dim dim-w"><span>28 PX</span></div>
+      <div class="dim dim-h"><span>36 PX</span></div>
+    </div>
+
+    <!-- title block menu (dark half) -->
+    <div class="titleblock" role="group" aria-label="Main menu">
+      <div class="tb-head"><span>PROJECT: THEME SHIFT</span><span>SHEET 01 / 11</span></div>
+      <button type="button" class="tb-btn tb-primary" data-action="play">PLAY
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+      </button>
+      <div class="tb-row">
+        <button type="button" class="tb-btn" data-action="levels">LEVEL SELECT</button>
+        <button type="button" class="tb-btn" data-action="help">HOW TO PLAY</button>
+      </div>
+      <div class="tb-foot">
+        <span>PRESS <kbd>SHIFT</kbd> TO FLIP</span>
+        <button type="button" class="link-btn" data-action="mute" id="btn-mute">Sound: on</button>
+      </div>
+    </div>
+
+    <p class="footer-left">GAME OFF 2026 · THEME: SHIFT · SCALE 1:4</p>
+  </section>
+
+  <!-- Level select -->
+  <section id="screen-levels" class="screen screen-split" aria-labelledby="levels-h" hidden>
+    <div class="card wide-card">
+      <div class="levels-head">
+        <h2 id="levels-h">Level select</h2>
+        <span class="pill pill-pink" id="total-stars">0 stars</span>
+      </div>
+      <div class="level-grid" id="level-grid"></div>
+      <button type="button" class="btn" data-action="title">Back</button>
+    </div>
+  </section>
+
+  <!-- Help -->
+  <section id="screen-help" class="screen screen-split" aria-labelledby="help-h" hidden>
+    <div class="card wide-card">
+      <h2 id="help-h">How to play</h2>
+      <ul class="help-list">
+        <li><span class="keys"><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd></span> Move</li>
+        <li><span class="keys"><kbd>Space</kbd> <kbd>W</kbd> <kbd>↑</kbd></span> Jump (hold for higher)</li>
+        <li><span class="keys"><kbd>Shift</kbd></span> Flip between the light and dark theme</li>
+        <li><span class="keys"><kbd>R</kbd></span> Restart level</li>
+        <li><span class="keys"><kbd>Esc</kbd></span> Pause</li>
+      </ul>
+      <p class="help-text">Solid blocks belong to a theme. Dashed outlines are blocks from the other theme: they only become solid after you shift. You can't shift while standing inside a block of the other theme. Pink spikes hurt; dashed spikes belong to the other theme and are harmless until you shift. Each level has a shift limit, and teal orbs give you one more shift. Reach the door; collect every gem and stay within par for three stars.</p>
+      <button type="button" class="btn" data-action="title">Back</button>
+    </div>
+  </section>
+
+  <!-- Pause -->
+  <section id="screen-pause" class="screen screen-dim" aria-labelledby="pause-h" hidden>
+    <div class="card menu-card centered">
+      <h2 id="pause-h">Paused</h2>
+      <button type="button" class="btn btn-primary btn-lg" data-action="resume">Resume</button>
+      <button type="button" class="btn" data-action="restart">Restart level</button>
+      <button type="button" class="btn" data-action="levels">Level select</button>
+      <button type="button" class="btn" data-action="title">Main menu</button>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <section id="screen-results" class="screen screen-split-v" aria-labelledby="results-h" hidden>
+    <div class="card results-card">
+      <span class="pill pill-teal" id="res-level">Level 1</span>
+      <h2 id="results-h" class="results-title">Level complete</h2>
+      <div class="stars" id="res-stars" role="img" aria-label="0 of 3 stars"></div>
+      <div class="stats">
+        <div class="stat"><span class="label">Time</span><span class="stat-v mono" id="res-time">00:00</span></div>
+        <div class="stat"><span class="label">Shifts used</span><span class="stat-v" id="res-shifts">0 / 0</span></div>
+        <div class="stat"><span class="label">Gems</span><span class="stat-v" id="res-gems">0 / 0</span></div>
+        <div class="stat"><span class="label">Deaths</span><span class="stat-v" id="res-deaths">0</span></div>
+      </div>
+      <p class="res-tip" id="res-tip"></p>
+      <div class="row">
+        <button type="button" class="btn" data-action="title">Menu</button>
+        <button type="button" class="btn" data-action="restart">Retry</button>
+        <button type="button" class="btn btn-primary grow" data-action="next" id="btn-next">Next level</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Touch controls live outside the stage, in the side gutters (touch screens only) -->
+<div class="touch" id="touch" aria-hidden="true" hidden>
+  <div class="touch-left">
+    <button type="button" class="touch-btn" id="t-left" tabindex="-1">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button type="button" class="touch-btn" id="t-right" tabindex="-1">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+  <div class="touch-right">
+    <button type="button" class="touch-btn touch-shift" id="t-shift" tabindex="-1">Shift</button>
+    <button type="button" class="touch-btn touch-jump" id="t-jump" tabindex="-1">Jump</button>
+  </div>
+</div>
+
+<script src="js/audio.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
