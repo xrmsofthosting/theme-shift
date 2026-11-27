@@ -863,6 +863,11 @@
   window.addEventListener('blur', () => {
     input.left = input.right = input.jumpHeld = false;
     if (state.mode === 'playing') showScreen('paused');
+    Sfx.suspend();                       // no music while the window is in the background
+  });
+  window.addEventListener('focus', () => Sfx.resume());
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) Sfx.suspend(); else if (document.hasFocus()) Sfx.resume();
   });
 
   // ---------- Scale stage to window ----------

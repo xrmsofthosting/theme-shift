@@ -9,7 +9,7 @@ const Sfx = (() => {
       if (!AC) return null;
       ctx = new AC();
     }
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state === 'suspended' && !document.hidden) ctx.resume();
     return ctx;
   }
 
@@ -77,6 +77,9 @@ const Sfx = (() => {
       timer = setInterval(scheduler, 50);
     },
     setDark(d) { darkMusic = !!d; },
+    // Freeze all sound (music clock included) while the game is in the background.
+    suspend() { if (ctx && ctx.state === 'running') ctx.suspend(); },
+    resume()  { if (ctx && ctx.state === 'suspended') ctx.resume(); },
     orb()     { tone(520, 1040, 0.18, 'sine', 0.09); tone(780, 1560, 0.18, 'triangle', 0.04, 0.05); },
     jump()    { tone(320, 620, 0.12, 'square', 0.05); },
     land()    { tone(140, 90, 0.06, 'triangle', 0.06); },
